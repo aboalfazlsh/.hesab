@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حساب من">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>حساب من</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#17202a;--line:#e5e7eb;--out:#c2410c;--in:#15803d;--acc:#2563eb;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#1a2029;--ink:#eef1f5;--line:#2b3440;--out:#fb923c;--in:#4ade80;--acc:#60a5fa}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,Tahoma,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:480px;margin:auto;padding:14px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0}
+input,button,.file{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:9px 12px}
+input{width:100%;margin-top:8px}
+#amt{font-size:30px;text-align:center}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tabs>*{flex:1}
+.on,#save{border-color:var(--acc);color:var(--acc);font-weight:700}
+.chip{font-size:14px;padding:4px 10px}
+#save{width:100%;margin-top:12px;border-width:2px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+.line span{flex:1}
+.out{color:var(--out)}.in{color:var(--in)}
+progress{width:100%}
+</style>
+</head>
+<body>
+<main>
+<section class="card">
+<div class="row tabs" id="type"><button data-v="out" class="on">خرج</button><button data-v="in">دریافت</button></div>
+<input id="amt" inputmode="numeric" placeholder="مبلغ (تومان)">
+<input id="why" placeholder="بابت چی؟"><div class="row" id="whys"></div>
+<input id="bank" placeholder="کدام بانک؟"><div class="row" id="banks"></div>
+<button id="save">ثبت</button>
+<div id="msg" role="status"></div>
+</section>
+<section class="card"><div id="budget"></div><input id="cap" inputmode="numeric" placeholder="سقف خرج ماهانه (اختیاری)"></section>
+<div class="row tabs" id="range"><button data-v="d" class="on">امروز</button><button data-v="w">هفته</button><button data-v="m">ماه</button><button data-v="a">همه</button></div>
+<input id="q" placeholder="جستجو در بابت یا بانک">
+<section class="card" id="report"></section>
+<div class="row tabs"><button id="backup">پشتیبان‌گیری</button><label class="file">بازیابی<input id="restore" type="file" accept=".json,application/json" hidden></label><button id="csv">خروجی اکسل</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),fa=n=>n.toLocaleString('fa-IR'),KEY='hesab-v2';
+let data={list:[],cap:0},type='out',range='d',edit=null,armed=null;
+try{data=Object.assign(data,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const num=s=>+s.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').slice(0,13);
+const say=t=>$('msg').textContent=t;
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){say('ذخیره نشد! حافظه‌ی گوشی را بررسی کنید');return false}}
+function el(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+function line(a,b,cls){const d=el('div',null,'line');d.append(el('span',a),el('b',b,cls));return d}
+const month=t=>new Date(t).toLocaleDateString('fa-IR-u-ca-persian',{year:'numeric',month:'numeric'});
+function inRange(t){const d=new Date();d.setHours(0,0,0,0);
+ if(range==='a')return true;if(range==='m')return month(t)===month(Date.now());
+ if(range==='w')d.setDate(d.getDate()-(d.getDay()+1)%7);return t>=d.getTime()}
+const sum=r=>r.reduce((s,x)=>s+x.amt,0);
+function chips(box,key,defs){const names=[...new Set([...data.list.map(x=>x[key]).reverse(),...defs])].filter(Boolean).slice(0,6);
+ $(box).replaceChildren(...names.map(n=>{const b=el('button',n,'chip');b.onclick=()=>$(key).value=n;return b}))}
+function setType(v){type=v;[...$('type').children].forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+function render(){
+ chips('whys','why',['خوراک','رفت‌وآمد','خانه','قسط']);chips('banks','bank',['ملی','ملت','صادرات','نقدی']);
+ const used=sum(data.list.filter(x=>x.type==='out'&&month(x.t)===month(Date.now()))),b=$('budget');
+ b.replaceChildren(line('خرج این ماه',fa(used),'out'));
+ if(data.cap){const p=el('progress');p.max=data.cap;p.value=Math.min(used,data.cap);
+  b.append(p,line(used>data.cap?'بیشتر از سقف':'مانده تا سقف',fa(Math.abs(data.cap-used)),used>data.cap?'out':'in'))}
+ const q=$('q').value.trim(),rows=data.list.filter(x=>inRange(x.t)&&(!q||(x.why+' '+x.bank).includes(q))).sort((a,b)=>b.t-a.t);
+ const out=rows.filter(x=>x.type==='out'),inn=rows.filter(x=>x.type==='in'),r=$('report');
+ r.replaceChildren(line('خرج',fa(sum(out)),'out'),line('دریافت',fa(sum(inn)),'in'),line('تراز',(sum(inn)<sum(out)?'منفی ':'')+fa(Math.abs(sum(inn)-sum(out)))));
+ for(const [title,key] of [['خرج بر اساس بابت','why'],['خرج بر اساس بانک','bank']]){
+  if(!out.length)break;const m=new Map();out.forEach(x=>m.set(x[key]||'نامشخص',(m.get(x[key]||'نامشخص')||0)+x.amt));
+  r.append(el('h4',title));[...m].sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>r.append(line(k,fa(v)+' ('+fa(Math.round(v*100/sum(out)))+'٪)')))}
+ r.append(el('h4','تراکنش‌ها'));
+ rows.forEach(x=>{const d=line((x.why||'بدون شرح')+' · '+(x.bank||'—')+' · '+new Date(x.t).toLocaleDateString('fa-IR'),fa(x.amt),x.type);
+  const e=el('button','✎','chip'),del=el('button',armed===x.id?'حذف؟':'×','chip');
+  e.onclick=()=>{edit=x.id;setType(x.type);$('amt').value=fa(x.amt);$('why').value=x.why;$('bank').value=x.bank;$('save').textContent='ذخیره‌ی تغییر';scrollTo(0,0)};
+  del.onclick=()=>{if(armed!==x.id){armed=x.id;return render()}armed=null;data.list=data.list.filter(y=>y.id!==x.id);if(edit===x.id)reset();persist();render()};
+  d.append(e,del);r.append(d)})}
+function reset(){edit=null;$('amt').value=$('why').value='';$('save').textContent='ثبت'}
+$('type').onclick=e=>{if(e.target.dataset.v)setType(e.target.dataset.v)};
+$('range').onclick=e=>{const v=e.target.dataset.v;if(!v)return;range=v;[...$('range').children].forEach(b=>b.classList.toggle('on',b===e.target));render()};
+$('amt').oninput=$('cap').oninput=e=>{const n=num(e.target.value);e.target.value=n?fa(n):''};
+$('cap').onchange=e=>{data.cap=num(e.target.value);persist();render()};
+$('q').oninput=render;
+$('save').onclick=()=>{const amt=num($('amt').value);if(!amt)return say('مبلغ را بزنید');
+ const old=data.list.find(x=>x.id===edit),x={id:old?old.id:Date.now()+'-'+Math.random().toString(36).slice(2,6),t:old?old.t:Date.now(),type,amt,why:$('why').value.trim(),bank:$('bank').value.trim()};
+ const before=data.list;data.list=[...before.filter(y=>y.id!==x.id),x];
+ if(!persist()){data.list=before;return}reset();say('ثبت شد ✓');render()};
+async function send(name,text,mime){const f=new File([text],name,{type:mime});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+ const a=el('a');a.href=URL.createObjectURL(f);a.download=name;a.click()}
+$('backup').onclick=()=>send('hesab-backup.json',JSON.stringify(data),'application/json');
+$('csv').onclick=()=>{const rows=[['تاریخ','نوع','مبلغ','بابت','بانک'],...data.list.map(x=>[new Date(x.t).toLocaleDateString('fa-IR'),x.type==='out'?'خرج':'دریافت',x.amt,x.why,x.bank])];
+ send('hesab.csv','\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv')};
+$('restore').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());
+ const good=d.list.filter(x=>x&&x.id&&Number.isFinite(x.t)&&Number.isFinite(x.amt)&&(x.type==='in'||x.type==='out'));
+ const m=new Map(data.list.map(x=>[x.id,x]));good.forEach(x=>m.set(x.id,{...x,why:String(x.why||''),bank:String(x.bank||'')}));
+ data.list=[...m.values()];data.cap=data.cap||+d.cap||0;if(persist())say('بازیابی شد');$('cap').value=data.cap?fa(data.cap):'';render()}catch(err){say('فایل پشتیبان معتبر نیست')}e.target.value=''};
+$('cap').value=data.cap?fa(data.cap):'';
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>say('حالت آفلاین فعال نشد'));
+render();
+</script>
+</body>
+</html>
