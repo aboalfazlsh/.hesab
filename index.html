@@ -49,7 +49,7 @@ button,.file{background:var(--soft);border-color:transparent;border-radius:14px;
 button:active{transform:scale(.97)}
 .chip{min-height:36px;border-radius:99px}
 .tabs .on{background:var(--acc);color:#fff}
-#save,#ics,#addLoan,#addDebt,#addGoal,#addPerson,#addBank,#transfer,#addAsset,#addIncome{width:100%;margin-top:10px;background:var(--acc);color:#fff;border:0;font-weight:700}
+#save,#ics,#addLoan,#addDebt,#addGoal,#addPast,#addPerson,#addBank,#transfer,#addAsset,#addIncome{width:100%;margin-top:10px;background:var(--acc);color:#fff;border:0;font-weight:700}
 #amt{font-size:34px;font-weight:800;min-height:72px}
 h3{font-size:20px}h4{margin:10px 0 4px}
 .line{padding:10px 0}.line:last-child{border-bottom:0}
@@ -84,7 +84,7 @@ nav .on{background:var(--soft);color:var(--acc)}
 </div><div class="card"><h4>ثبت سریع</h4><div class="row" id="quick"></div></div><div class="card" id="home"></div>
 </section>
 <section id="p1" hidden><div class="row tabs"><button id="prev">ماه قبل</button><button id="next">ماه بعد</button></div><div class="card" id="report"></div><div class="card" id="year"></div><input id="q" placeholder="جستجو"><div class="card"><h4>فیلتر</h4><select id="fs"><option value="m">ماه انتخاب‌شده</option><option value="a">همه‌ی زمان‌ها</option></select><select id="fk"><option value="">همه‌ی انواع</option><option value="out">خرج</option><option value="in">دریافت</option><option value="credit">اعتباری و قسطی</option><option value="adj">جابه‌جایی و اصلاح</option></select><select id="fc"></select><select id="fbk"></select></div><div class="card" id="txs"></div></section>
-<section id="p2" hidden><div class="card"><small>پرداخت از کدام بانک؟</small><select id="payBank"></select></div><button id="ics">افزودن هشدار اقساط به تقویم گوشی</button><div class="card" id="dues"></div>
+<section id="p2" hidden><div class="card"><small>پرداخت از کدام بانک؟</small><select id="payBank"></select></div><div class="card" id="past"><h4>ثبت اقساط معوق (موقت)</h4><small>از هیچ بانکی کم نمی‌شود. فقط تا آخر دی ۱۴۰۵ نمایش داده می‌شود.</small><select id="pd" aria-label="قسط"></select><input id="pname" placeholder="نام قسط"><input id="pamt" class="m" inputmode="numeric" placeholder="مبلغ"><small>در کدام ماه و روز حساب شود؟</small><div class="row tabs"><select id="pday" aria-label="روز"></select><select id="pmon" aria-label="ماه"></select></div><button id="addPast">ثبت بدون کسر از بانک</button><div id="pmsg" role="status"></div></div><button id="ics">افزودن هشدار اقساط به تقویم گوشی</button><div class="card" id="dues"></div>
 <div class="card"><h4>وام یا قسط ماهانه‌ی جدید</h4><input id="ln" placeholder="نام قسط"><input id="la" class="m" inputmode="numeric" placeholder="مبلغ هر قسط"><input id="ld" class="m" inputmode="numeric" placeholder="روز سررسید در ماه (۱ تا ۳۱)"><input id="lc" class="m" inputmode="numeric" placeholder="تعداد قسط باقی‌مانده"><select id="ls"><option value="0">اولین قسط: همین ماه</option><option value="1">اولین قسط: ماه بعد</option></select><button id="addLoan">افزودن</button></div></section>
 <section id="p3" hidden><div class="card" id="debtSum"></div>
 <div class="card"><h4>شخص جدید</h4><input id="pn" placeholder="نام شخص (مثلاً پدر)"><button id="addPerson">افزودن شخص</button></div>
@@ -207,7 +207,7 @@ $('ics').onclick=()=>{const now=mi(Date.now()),today=day(Date.now()),g=new Map()
   out.push('BEGIN:VEVENT','UID:'+encodeURIComponent(k)+'@hesab','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+date.replace(/-/g,''),'SUMMARY:'+title);
   for(const t of ['-PT15H','PT9H'])out.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:'+t,'END:VALARM');out.push('END:VEVENT')}
  send('aghsat.ics',out.concat('END:VCALENDAR').join('\r\n'),'text/calendar')};
-const VER='۹';let tag='';
+const VER='۱۰';let tag='';
 data.tags=data.tags||{'خوراک':['نان','تخم‌مرغ','برنج','گوشت','خرید کلی']};
 function tagRows(R,cur,c){const rows=cur.filter(x=>(x.cat||'سایر')===c);if(!rows.some(x=>x.tag))return;const m=new Map();rows.forEach(x=>m.set(x.tag||'بدون برچسب',(m.get(x.tag||'بدون برچسب')||0)+x.amt));
  const d=el('details');d.append(el('summary','ریز '+c),...[...m].sort((a,b)=>b[1]-a[1]).map(([k,v])=>line(k,fa(v))));R.append(d)}
@@ -227,7 +227,26 @@ function more(){fill('fc',[['','همه‌ی دسته‌ها'],...data.cats.map(c
  $('undo').hidden=!hist.length;$('ver').textContent='نسخه‌ی برنامه: '+VER;
  $('tagList').replaceChildren(el('h4','برچسب‌ها'),...Object.entries(data.tags).flatMap(([c,l])=>l.map(n=>line(c+' › '+n,'','',btn('×',()=>{data.tags[c]=l.filter(y=>y!==n);save()},1)))));
  if(data.list.length&&Date.now()-(data.lastBackup||0)>7*864e5)$('home').append(el('small','⚠️ بیش از یک هفته است پشتیبان نگرفته‌ای'))}
-function render(){banks();draw();extra();more()}
+// ابزار موقت ثبت اقساط معوق؛ بعد از دی ۱۴۰۵ خودش پنهان می‌شود
+const PAST_UNTIL=1405*12+9;
+const pastDues=()=>dues().filter(d=>!d.done&&d.m<=mi(Date.now()));
+const dueKey=d=>d.src.id+'|'+d.i;
+function past(){const now=mi(Date.now());$('past').hidden=now>PAST_UNTIL;
+ fill('pd',[['','قسط دیگر (در فهرست نیست)'],...pastDues().map(d=>[dueKey(d),d.who+' · '+d.label+' · '+mname(d.m)+' · '+fa(d.amt)])]);
+ fill('pmon',[...Array.from({length:12},(_,i)=>now-1-i),now].map(m=>[String(m),mname(m)]));
+ fill('pday',Array.from({length:31},(_,i)=>[String(i+1),'روز '+fa(i+1)]));$('pname').hidden=!!$('pd').value}
+$('pd').onchange=()=>{const d=pastDues().find(d=>dueKey(d)===$('pd').value);$('pname').hidden=!!d;$('pamt').value=d?fa(d.amt):'';$('pmsg').textContent='';
+ if(d){if(d.m<mi(Date.now()))pick('pmon',String(d.m));$('pday').value=d.day||1}};
+$('addPast').onclick=()=>{const key=$('pd').value,d=key&&pastDues().find(d=>dueKey(d)===key),name=$('pname').value.trim(),amt=num($('pamt').value),m=+$('pmon').value;
+ if(!amt||(!d&&!name))return alert('نام و مبلغ را وارد کنید');
+ const date=gdate(m,+$('pday').value),t=date.getTime();if(day(t)>day(Date.now()))return alert('تاریخ نباید در آینده باشد');
+ let msg='ثبت شد ✓ در هزینه‌ی '+mname(m);
+ if(d){const x=d.src;if(amt!==d.amt)x.amts={...x.amts,[d.i]:amt};x.paid={...x.paid,[d.i]:{b:'',t}};
+  if(d.loan)data.list.push({id:x.id+':'+d.i,t,type:'out',amt,cat:'قسط',why:x.name,bank:'',pay:'cash'});
+  else msg='پرداخت‌شده علامت خورد ✓ هزینه‌اش قبلاً در ماه خرید حساب شده و دوباره ثبت نشد'}
+ else data.list.push({id:uid(),t,type:'out',amt,cat:'قسط',why:name,bank:'',pay:'cash'});
+ if(save()){$('pd').value='';$('pname').value=$('pamt').value='';$('pname').hidden=false;$('pmsg').textContent=msg}};
+function render(){banks();draw();extra();more();past()}
 function draw(){
  const now=mi(Date.now()),outs=m=>data.list.filter(x=>x.type==='out'&&mi(x.t)===m),all=dues(),open=all.filter(d=>!d.done);
  const today=sum(data.list.filter(x=>x.type==='out'&&day(x.t)===day(Date.now())));
