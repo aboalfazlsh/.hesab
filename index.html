@@ -66,6 +66,7 @@ nav [data-p="5"]::before{content:"🏦"}nav [data-p="3"]::before{content:"🤝"}
 nav .on{background:var(--soft);color:var(--acc)}
 .bank{border:1px solid var(--line);border-radius:16px;padding:10px;margin-top:12px}
 #undo{position:fixed;left:16px;bottom:calc(100px + env(safe-area-inset-bottom));background:var(--ink);color:var(--card)}#undo[hidden]{display:none}#ver{text-align:center}
+summary{display:flex;justify-content:space-between;gap:8px;padding:12px;margin-top:8px;border-radius:12px;background:var(--soft);cursor:pointer}summary span{flex:1}summary span::before{content:"◂ "}details[open]>summary span::before{content:"▾ "}details details{padding-inline-start:10px}
 </style>
 </head>
 <body>
@@ -77,21 +78,21 @@ nav .on{background:var(--soft);color:var(--acc)}
 <select id="cat"></select><div class="row" id="tags"></div>
 <input id="why" placeholder="بابت چی؟">
 <div id="payBox"><select id="pay"><option value="cash">نقدی / کارت</option><option value="four">۴ قسطه</option><option value="end">اعتباری، پرداخت سر برج</option></select>
-<input id="prov" list="provs" placeholder="اسنپ‌پی، دیجی‌پی، …"><datalist id="provs"><option value="اسنپ‌پی"><option value="دیجی‌پی"></datalist></div>
+<select id="prov" aria-label="از کدام حساب اعتباری"></select></div>
 <select id="bank" aria-label="بانک"></select>
 <input id="date" type="hidden"><small>تاریخ</small><div class="row tabs"><select id="jd"></select><select id="jm"></select><select id="jy"></select></div>
 <button id="save">ثبت</button><button id="addQuick">افزودن به ثبت سریع</button><div id="msg" role="status"></div>
 </div><div class="card"><h4>ثبت سریع</h4><div class="row" id="quick"></div></div><div class="card" id="home"></div>
 </section>
 <section id="p1" hidden><div class="row tabs"><button id="prev">ماه قبل</button><button id="next">ماه بعد</button></div><div class="card" id="report"></div><div class="card" id="year"></div><input id="q" placeholder="جستجو"><div class="card"><h4>فیلتر</h4><select id="fs"><option value="m">ماه انتخاب‌شده</option><option value="a">همه‌ی زمان‌ها</option></select><select id="fk"><option value="">همه‌ی انواع</option><option value="out">خرج</option><option value="in">دریافت</option><option value="credit">اعتباری و قسطی</option><option value="adj">جابه‌جایی و اصلاح</option></select><select id="fc"></select><select id="fbk"></select></div><div class="card" id="txs"></div></section>
-<section id="p2" hidden><div class="card"><small>پرداخت از کدام بانک؟</small><select id="payBank"></select></div><div class="card" id="past"><h4>ثبت اقساط معوق (موقت)</h4><small>از هیچ بانکی کم نمی‌شود. فقط تا آخر دی ۱۴۰۵ نمایش داده می‌شود.</small><select id="pd" aria-label="قسط"></select><input id="pname" placeholder="نام قسط"><input id="pamt" class="m" inputmode="numeric" placeholder="مبلغ"><small>در کدام ماه و روز حساب شود؟</small><div class="row tabs"><select id="pday" aria-label="روز"></select><select id="pmon" aria-label="ماه"></select></div><button id="addPast">ثبت بدون کسر از بانک</button><div id="pmsg" role="status"></div></div><button id="ics">افزودن هشدار اقساط به تقویم گوشی</button><div class="card" id="dues"></div>
+<section id="p2" hidden><div class="card"><small>پرداخت از کدام بانک؟</small><select id="payBank"></select></div><button id="ics">افزودن هشدار اقساط به تقویم گوشی</button><div class="card" id="dues"></div>
 <div class="card"><h4>وام یا قسط ماهانه‌ی جدید</h4><input id="ln" placeholder="نام قسط"><input id="la" class="m" inputmode="numeric" placeholder="مبلغ هر قسط"><input id="ld" class="m" inputmode="numeric" placeholder="روز سررسید در ماه (۱ تا ۳۱)"><input id="lc" class="m" inputmode="numeric" placeholder="تعداد قسط باقی‌مانده"><select id="ls"><option value="0">اولین قسط: همین ماه</option><option value="1">اولین قسط: ماه بعد</option></select><button id="addLoan">افزودن</button></div></section>
 <section id="p3" hidden><div class="card" id="debtSum"></div>
 <div class="card"><h4>شخص جدید</h4><input id="pn" placeholder="نام شخص (مثلاً پدر)"><button id="addPerson">افزودن شخص</button></div>
 <div class="card"><h4>ثبت بدهی یا طلب</h4><select id="dn" aria-label="شخص"></select><select id="dd"><option value="owe">من بدهکارم (پول گرفتم)</option><option value="lend">من طلبکارم (پول دادم)</option></select><input id="da" class="m" inputmode="numeric" placeholder="مبلغ (تومان)"><select id="debtBank" aria-label="بانک یا نقد"></select><input id="dw" placeholder="بابت"><button id="addDebt">ثبت</button></div>
 <div id="debts"></div></section>
 <section id="p5" hidden><div class="card" id="banks"></div><div class="card"><h4>بانک جدید</h4><input id="bn" placeholder="نام بانک"><input id="bb" class="m" inputmode="numeric" placeholder="موجودی اولیه (قبل از ثبت‌ها)"><button id="addBank">افزودن</button></div><div class="card"><h4>انتقال بین حساب‌ها</h4><small>از</small><select id="from"></select><small>به</small><select id="to"></select><input id="tv" class="m" inputmode="numeric" placeholder="مبلغ"><button id="transfer">انتقال</button></div></section>
-<section id="p4" hidden><div class="card" id="worth"></div><div class="card"><h4>دارایی جدید (طلا، ارز و …)</h4><input id="an" placeholder="نام"><input id="aq" inputmode="decimal" placeholder="مقدار (مثلاً 2.5)"><input id="ap" class="m" inputmode="numeric" placeholder="قیمت هر واحد (تومان)"><button id="addAsset">افزودن</button></div>
+<section id="p4" hidden><div class="card"><h4>حساب‌های اعتباری (اسنپ، دیجی‌کالا)</h4><input id="vn" placeholder="مثلاً اسنپ رایتل"><button id="addProv">افزودن</button><div id="provList"></div></div><div class="card" id="worth"></div><div class="card"><h4>دارایی جدید (طلا، ارز و …)</h4><input id="an" placeholder="نام"><input id="aq" inputmode="decimal" placeholder="مقدار (مثلاً 2.5)"><input id="ap" class="m" inputmode="numeric" placeholder="قیمت هر واحد (تومان)"><button id="addAsset">افزودن</button></div>
 <div class="card" id="incomes"></div><div class="card"><input id="in" placeholder="نام درآمد ثابت (مثلاً حقوق)"><input id="ia" class="m" inputmode="numeric" placeholder="مبلغ ماهانه"><button id="addIncome">افزودن</button></div>
 <div class="card"><h4>سقف خرید اعتباری ماهانه</h4><input id="cc" class="m" inputmode="numeric" placeholder="مبلغ (خالی = بدون سقف)"><button id="setCc">ثبت</button></div><div class="card" id="quickList"></div><div class="card"><h4>دسته‌های خرج</h4><input id="cn" placeholder="نام دسته‌ی جدید"><button id="addCat">افزودن</button><select id="oc"></select><button id="renCat">تغییر نام به اسم بالا</button> <button id="delCat">حذف</button></div><div class="card" id="goals"></div><div class="card"><input id="gn" placeholder="هدف پس‌انداز"><input id="ga" class="m" inputmode="numeric" placeholder="مبلغ هدف"><button id="addGoal">افزودن هدف</button></div>
 <div class="card"><h4>سقف خرج ماهانه</h4><select id="bc"></select><input id="bv" class="m" inputmode="numeric" placeholder="مبلغ سقف (خالی = حذف)"><button id="addCap">ثبت سقف</button></div>
@@ -207,7 +208,7 @@ $('ics').onclick=()=>{const now=mi(Date.now()),today=day(Date.now()),g=new Map()
   out.push('BEGIN:VEVENT','UID:'+encodeURIComponent(k)+'@hesab','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+date.replace(/-/g,''),'SUMMARY:'+title);
   for(const t of ['-PT15H','PT9H'])out.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:'+t,'END:VALARM');out.push('END:VEVENT')}
  send('aghsat.ics',out.concat('END:VCALENDAR').join('\r\n'),'text/calendar')};
-const VER='۱۰';let tag='';
+const VER='۱۱';let tag='';
 data.tags=data.tags||{'خوراک':['نان','تخم‌مرغ','برنج','گوشت','خرید کلی']};
 function tagRows(R,cur,c){const rows=cur.filter(x=>(x.cat||'سایر')===c);if(!rows.some(x=>x.tag))return;const m=new Map();rows.forEach(x=>m.set(x.tag||'بدون برچسب',(m.get(x.tag||'بدون برچسب')||0)+x.amt));
  const d=el('details');d.append(el('summary','ریز '+c),...[...m].sort((a,b)=>b[1]-a[1]).map(([k,v])=>line(k,fa(v))));R.append(d)}
@@ -227,26 +228,18 @@ function more(){fill('fc',[['','همه‌ی دسته‌ها'],...data.cats.map(c
  $('undo').hidden=!hist.length;$('ver').textContent='نسخه‌ی برنامه: '+VER;
  $('tagList').replaceChildren(el('h4','برچسب‌ها'),...Object.entries(data.tags).flatMap(([c,l])=>l.map(n=>line(c+' › '+n,'','',btn('×',()=>{data.tags[c]=l.filter(y=>y!==n);save()},1)))));
  if(data.list.length&&Date.now()-(data.lastBackup||0)>7*864e5)$('home').append(el('small','⚠️ بیش از یک هفته است پشتیبان نگرفته‌ای'))}
-// ابزار موقت ثبت اقساط معوق؛ بعد از دی ۱۴۰۵ خودش پنهان می‌شود
-const PAST_UNTIL=1405*12+9;
-const pastDues=()=>dues().filter(d=>!d.done&&d.m<=mi(Date.now()));
-const dueKey=d=>d.src.id+'|'+d.i;
-function past(){const now=mi(Date.now());$('past').hidden=now>PAST_UNTIL;
- fill('pd',[['','قسط دیگر (در فهرست نیست)'],...pastDues().map(d=>[dueKey(d),d.who+' · '+d.label+' · '+mname(d.m)+' · '+fa(d.amt)])]);
- fill('pmon',[...Array.from({length:12},(_,i)=>now-1-i),now].map(m=>[String(m),mname(m)]));
- fill('pday',Array.from({length:31},(_,i)=>[String(i+1),'روز '+fa(i+1)]));$('pname').hidden=!!$('pd').value}
-$('pd').onchange=()=>{const d=pastDues().find(d=>dueKey(d)===$('pd').value);$('pname').hidden=!!d;$('pamt').value=d?fa(d.amt):'';$('pmsg').textContent='';
- if(d){if(d.m<mi(Date.now()))pick('pmon',String(d.m));$('pday').value=d.day||1}};
-$('addPast').onclick=()=>{const key=$('pd').value,d=key&&pastDues().find(d=>dueKey(d)===key),name=$('pname').value.trim(),amt=num($('pamt').value),m=+$('pmon').value;
- if(!amt||(!d&&!name))return alert('نام و مبلغ را وارد کنید');
- const date=gdate(m,+$('pday').value),t=date.getTime();if(day(t)>day(Date.now()))return alert('تاریخ نباید در آینده باشد');
- let msg='ثبت شد ✓ در هزینه‌ی '+mname(m);
- if(d){const x=d.src;if(amt!==d.amt)x.amts={...x.amts,[d.i]:amt};x.paid={...x.paid,[d.i]:{b:'',t}};
-  if(d.loan)data.list.push({id:x.id+':'+d.i,t,type:'out',amt,cat:'قسط',why:x.name,bank:'',pay:'cash'});
-  else msg='پرداخت‌شده علامت خورد ✓ هزینه‌اش قبلاً در ماه خرید حساب شده و دوباره ثبت نشد'}
- else data.list.push({id:uid(),t,type:'out',amt,cat:'قسط',why:name,bank:'',pay:'cash'});
- if(save()){$('pd').value='';$('pname').value=$('pamt').value='';$('pname').hidden=false;$('pmsg').textContent=msg}};
-function render(){banks();draw();extra();more();past()}
+const opened2=new Set(),openM=new Map();
+data.provs=data.provs||[...new Set(['اسنپ رایتل','اسنپ ایرانسل','اسنپ یاسمین','دیجی‌کالا رایتل',...data.list.map(x=>x.prov)])].filter(Boolean);
+function fold(key,title,amt,def){const d=el('details'),h=el('summary'),open=openM.has(key)?openM.get(key):def;h.append(el('span',title),el('b',fa(amt),'out'));d.append(h);d.open=open;d.ontoggle=()=>openM.set(key,d.open);return d}
+function addProv(n){n=(n||'').trim();if(!n)return'';if(!data.provs.includes(n)){data.provs.push(n);save()}return n}
+function provs(){fill('prov',[['','— از کدام حساب؟ —'],...data.provs.map(p=>[p,p]),['+','+ مورد جدید']]);
+ const open=dues().filter(d=>!d.done&&!d.loan);
+ $('provList').replaceChildren(...data.provs.map(p=>line(p,fa(sum(open.filter(d=>d.who===p))),'out',
+  btn('✎',()=>{const n=(prompt('نام جدید',p)||'').trim();if(!n||data.provs.includes(n))return;data.provs=data.provs.map(v=>v===p?n:v);data.list.forEach(x=>{if(x.prov===p)x.prov=n});save()}),
+  btn('×',()=>{data.provs=data.provs.filter(v=>v!==p);save()},1))))}
+$('addProv').onclick=()=>{if(addProv($('vn').value))$('vn').value=''};
+$('prov').onchange=()=>{if($('prov').value!=='+')return;const n=addProv(prompt('نام حساب اعتباری'));provs();$('prov').value=n};
+function render(){banks();draw();extra();more();provs()}
 function draw(){
  const now=mi(Date.now()),outs=m=>data.list.filter(x=>x.type==='out'&&mi(x.t)===m),all=dues(),open=all.filter(d=>!d.done);
  const today=sum(data.list.filter(x=>x.type==='out'&&day(x.t)===day(Date.now())));
@@ -262,9 +255,9 @@ function draw(){
   R.append(line(c+' · '+fa(tot?Math.round(v*100/tot):0)+'٪',fa(v)+(k?' از '+fa(k):''),k&&v>k?'out':''),bar(v,k||tot));tagRows(R,cur,c)});
  txs();
  const D=$('dues');D.replaceChildren(el('h3','باید پرداخت کنم'));
- [...new Set(open.map(d=>d.m))].sort((a,b)=>a-b).forEach(m=>{const rows=open.filter(d=>d.m===m);D.append(line((m<now?'عقب‌افتاده: ':'')+'۱ '+mname(m),fa(sum(rows)),'out'));
-  [...new Set(rows.map(d=>d.who))].forEach(who=>{const g=rows.filter(d=>d.who===who);D.append(el('h4',who+': '+fa(sum(g))));
-   g.forEach(d=>{const row=line(d.what+' · '+d.label,fa(d.amt),'',btn('✎',()=>editPart(d,row)),btn('پرداخت شد',()=>{if(!$('payBank').value)return alert('اول بانک پرداخت را از بالای صفحه انتخاب کنید');toggle(d);save()},1));D.append(row)});})});
+ [...new Set(open.map(d=>d.m))].sort((a,b)=>a-b).forEach((m,n)=>{const rows=open.filter(d=>d.m===m),M=fold('m'+m,(m<now?'عقب‌افتاده: ':'')+'۱ '+mname(m),sum(rows),n===0);D.append(M);
+   [...new Set(rows.map(d=>d.who))].forEach(who=>{const g=rows.filter(d=>d.who===who),W=fold('w'+m+who,who,sum(g),false);M.append(W);
+    g.forEach(d=>{const row=line(d.what+' · '+d.label,fa(d.amt),'',btn('✎',()=>editPart(d,row)),btn('پرداخت شد',()=>{if(!$('payBank').value)return alert('اول بانک پرداخت را از بالای صفحه انتخاب کنید');toggle(d);save()},1));W.append(row)})})});
  const done=all.filter(d=>d.done);
  if(done.length){const t=el('details');t.append(el('summary','پرداخت‌شده‌ها'),...done.map(d=>line(d.who+' · '+d.what+' · '+d.label,fa(d.amt),'',btn('برگردان',()=>{toggle(d);save()}))));D.append(t)}
  if(data.plans.length)D.append(el('h4','وام‌ها'),...data.plans.map(p=>line(p.name,fa(p.amt),'',btn('×',()=>drop('plans',p.id),1))));
@@ -275,7 +268,7 @@ function amountInput(p){const i=el('input',null,'m');i.inputMode='numeric';i.pla
 function form(){tags();$('payBox').hidden=type!=='out';$('cat').hidden=type!=='out';$('prov').hidden=$('pay').value==='cash';$('bank').hidden=type==='out'&&$('pay').value==='end';[...$('type').children].forEach(b=>b.classList.toggle('on',b.dataset.v===type))}
 function page(p){for(let i=0;i<6;i++)$('p'+i).hidden=i!=p;[...$('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.p==p));scrollTo(0,0)}
 function reset(){edit=null;tag='';$('amt').value=$('why').value=$('prov').value='';$('pay').value='cash';setDate(day(Date.now()));$('save').textContent='ثبت';form()}
-function load(x){edit=x;tag=x.tag||'';type=x.type;$('amt').value=fa(x.amt);$('why').value=x.why;pick('bank',x.bank||'none');pick('cat',x.cat||'سایر');$('pay').value=x.pay||'cash';$('prov').value=x.prov||'';setDate(day(x.t));$('save').textContent='ذخیره‌ی تغییر';form();page(0)}
+function load(x){edit=x;tag=x.tag||'';type=x.type;$('amt').value=fa(x.amt);$('why').value=x.why;pick('bank',x.bank||'none');pick('cat',x.cat||'سایر');$('pay').value=x.pay||'cash';pick('prov',x.prov||'');setDate(day(x.t));$('save').textContent='ذخیره‌ی تغییر';form();page(0)}
 $('addBank').onclick=()=>{const name=$('bn').value.trim(),v=num($('bb').value);if(!name||data.banks.some(b=>b.name===name))return alert('نام بانک خالی یا تکراری است');data.banks.push({id:uid(),name,init:v});$('bn').value=$('bb').value='';save()};
 $('transfer').onclick=()=>{const a=$('from').value,b=$('to').value,v=num($('tv').value);if(!v||a===b)return alert('مبلغ و دو حساب متفاوت را انتخاب کنید');move(a,-v,'انتقال به '+b);move(b,v,'انتقال از '+a);const link=uid();data.list.slice(-2).forEach(y=>y.link=link);$('tv').value='';save()};
 function newCat(){const n=$('cn').value.trim();if(!n||data.cats.includes(n)){alert('نام خالی یا تکراری است');return}$('cn').value='';return n}
@@ -289,6 +282,7 @@ $('prev').onclick=()=>{view--;render()};$('next').onclick=()=>{view++;render()};
 document.addEventListener('input',e=>{if(e.target.classList.contains('m')){const n=num(e.target.value);e.target.value=n?fa(n):''}});
 $('save').onclick=()=>{const amt=num($('amt').value);if(!amt){$('msg').textContent='مبلغ را بزنید';return}
  if(!(type==='out'&&$('pay').value==='end')&&!$('bank').value){$('msg').textContent='بانک را انتخاب کنید';return}
+ if(type==='out'&&$('pay').value!=='cash'&&['','+'].includes($('prov').value)){$('msg').textContent='حساب اعتباری (اسنپ / دیجی‌کالا) را انتخاب کنید';return}
  const d=$('date').value||day(Date.now()),t=edit&&day(edit.t)===d?edit.t:d===day(Date.now())?Date.now():new Date(d+'T12:00').getTime(),pay=type==='out'?$('pay').value:'cash';
  const x={id:edit?edit.id:uid(),t,type,amt,cat:type==='out'?$('cat').value:'',tag:type==='out'?tag:'',why:$('why').value.trim(),bank:pay==='end'?'':real($('bank').value),pay,prov:pay==='cash'?'':$('prov').value.trim(),paid:edit&&edit.pay===pay?edit.paid:{},amts:edit&&edit.pay===pay&&edit.amt===amt?edit.amts:{}};
  data.list=data.list.filter(y=>y.id!==x.id).concat(x);if(save()){reset();$('msg').textContent='ثبت شد ✓';if(x.pay!=='cash'&&data.ccap&&creditOf(mi(x.t))>data.ccap)alert('خرید اعتباری این ماه از سقف گذشت')}};
@@ -304,7 +298,7 @@ $('backup').onclick=()=>{data.lastBackup=Date.now();try{localStorage.setItem(KEY
 $('csv').onclick=()=>send('hesab.csv','\ufeff'+[['تاریخ','نوع','مبلغ','دسته','بابت','بانک','اعتبار','برچسب'],...data.list.map(x=>[new Date(x.t).toLocaleDateString('fa-IR'),x.type==='out'?'خرج':x.type==='in'?'دریافت':'جابه‌جایی',x.amt,x.cat||'',x.why,x.bank,x.prov||'',x.tag||''])].map(r=>r.map(c=>'"'+String(c).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv');
 $('restore').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.list))throw 0;
  for(const k of ['list','people','plans','debts','goals','banks','incomes','assets','quick']){const m=new Map(data[k].map(x=>[x.id,x]));(d[k]||[]).forEach(x=>x&&x.id&&m.set(x.id,x));data[k]=[...m.values()]}
- data.budgets={...d.budgets,...data.budgets};data.cats=[...new Set([...data.cats,...(d.cats||[])])];data.tags={...d.tags,...data.tags};data.cap=data.cap||d.cap||0;data.ccap=data.ccap||d.ccap||0;migrate();if(save())alert('بازیابی شد')}catch(err){alert('فایل معتبر نیست')}e.target.value=''};
+ data.budgets={...d.budgets,...data.budgets};data.cats=[...new Set([...data.cats,...(d.cats||[])])];data.tags={...d.tags,...data.tags};data.provs=[...new Set([...data.provs,...(d.provs||[])])];data.cap=data.cap||d.cap||0;data.ccap=data.ccap||d.ccap||0;migrate();if(save())alert('بازیابی شد')}catch(err){alert('فایل معتبر نیست')}e.target.value=''};
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 reset();render();
